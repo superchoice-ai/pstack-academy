@@ -2,6 +2,7 @@ export const messages = {
   "nav.blog": "Journal",
   "nav.courses": "Courses",
   "nav.exam": "Exam",
+  "nav.games": "Games",
   "nav.donate": "Donate",
   "nav.menu": "Menu",
   "lang.label": "Language",

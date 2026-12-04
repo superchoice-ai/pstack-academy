@@ -23,6 +23,10 @@ bun run test
 
 The dev server prints a local URL. Production output is the TanStack Start / Nitro build in `.output`.
 
+## Games
+
+`/games` is AI Simulator: Neon Bay. It is separate from the course. The header and footer label is `nav.games` (เกม / Games). The first visit shows the portrait loading card, then the prompt room, the agent room, and the seven-scene mission story. The unlock form does not charge anyone. Lesson markdown and exam questions are not part of this page.
+
 ## Add a post
 
 Create a folder and one Markdown file per language:
@@ -274,12 +278,12 @@ date,business,industry,email,website,source_url,reason,status,subject
 
 `status` is `queued`, `sent`, `failed`, or `bounced`. `date` is `YYYY-MM-DD` (noon Thailand time) or a timestamp. `reason` is stored as the pain point.
 
-| CSV status | Lead status | Touch |
-| --- | --- | --- |
-| queued | `new` | none |
-| sent | `contacted` if it was `new` | outbound email |
-| failed | unchanged, note `ส่งไม่สำเร็จ` | none |
-| bounced | `bounced` | outbound email |
+| CSV status | Lead status                    | Touch          |
+| ---------- | ------------------------------ | -------------- |
+| queued     | `new`                          | none           |
+| sent       | `contacted` if it was `new`    | outbound email |
+| failed     | unchanged, note `ส่งไม่สำเร็จ` | none           |
+| bounced    | `bounced`                      | outbound email |
 
 Sending the same file again does not add a second touch. A bounced address then rejects outbound logging. `leads/sample-sends.csv` is a fictional sample in this shape.
 

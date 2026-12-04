@@ -4,6 +4,7 @@ export const messages: Record<MessageKey, string> = {
   "nav.blog": "Diário",
   "nav.courses": "Cursos",
   "nav.exam": "Exame",
+  "nav.games": "Jogos",
   "nav.donate": "Doar",
   "nav.menu": "Menu",
   "lang.label": "Idioma",
