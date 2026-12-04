@@ -30,8 +30,11 @@
  */
 
 @theme inline {
-  --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
-  --font-serif: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --font-sans:
+    "Outfit", "Noto Sans Thai", "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari",
+    "Noto Sans JP", "Noto Sans SC", "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif:
+    "Fraunces", "Noto Serif Thai", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

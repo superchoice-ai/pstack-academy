@@ -19,6 +19,7 @@ import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as ExamIndexRouteImport } from './routes/exam/index'
 import { Route as ExamResultRouteImport } from './routes/exam/result'
 import { Route as ExamSessionRouteImport } from './routes/exam/session'
+import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as LeadsIndexRouteImport } from './routes/leads/index'
 import { Route as LeadsIdRouteImport } from './routes/leads/$id'
 import { Route as VerifyIdRouteImport } from './routes/verify/$id'
@@ -76,6 +77,11 @@ const ExamSessionRoute = ExamSessionRouteImport.update({
   path: '/exam/session',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesIndexRoute = GamesIndexRouteImport.update({
+  id: '/games/',
+  path: '/games/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeadsIndexRoute = LeadsIndexRouteImport.update({
   id: '/leads/',
   path: '/leads/',
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/exam/': typeof ExamIndexRoute
+  '/games/': typeof GamesIndexRoute
   '/leads/': typeof LeadsIndexRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/courses': typeof CoursesIndexRoute
   '/exam': typeof ExamIndexRoute
+  '/games': typeof GamesIndexRoute
   '/leads': typeof LeadsIndexRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/courses/$courseId': typeof CoursesCourseIdIndexRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/courses/': typeof CoursesIndexRoute
   '/exam/': typeof ExamIndexRoute
+  '/games/': typeof GamesIndexRoute
   '/leads/': typeof LeadsIndexRoute
   '/blog/tags/$tag': typeof BlogTagsTagRoute
   '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/courses/'
     | '/exam/'
+    | '/games/'
     | '/leads/'
     | '/blog/tags/$tag'
     | '/courses/$courseId/'
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/courses'
     | '/exam'
+    | '/games'
     | '/leads'
     | '/blog/tags/$tag'
     | '/courses/$courseId'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/courses/'
     | '/exam/'
+    | '/games/'
     | '/leads/'
     | '/blog/tags/$tag'
     | '/courses/$courseId/'
@@ -233,6 +245,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
   ExamIndexRoute: typeof ExamIndexRoute
+  GamesIndexRoute: typeof GamesIndexRoute
   LeadsIndexRoute: typeof LeadsIndexRoute
   BlogTagsTagRoute: typeof BlogTagsTagRoute
   CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/': {
+      id: '/games/'
+      path: '/games'
+      fullPath: '/games/'
+      preLoaderRoute: typeof GamesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leads/': {
       id: '/leads/'
       path: '/leads'
@@ -369,6 +389,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   CoursesIndexRoute: CoursesIndexRoute,
   ExamIndexRoute: ExamIndexRoute,
+  GamesIndexRoute: GamesIndexRoute,
   LeadsIndexRoute: LeadsIndexRoute,
   BlogTagsTagRoute: BlogTagsTagRoute,
   CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,

@@ -1,0 +1,13 @@
+import "@fontsource/noto-sans/cyrillic-400.css";
+import "@fontsource/noto-sans-arabic/arabic-400.css";
+import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+import "@fontsource/noto-sans-jp/japanese-400.css";
+import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
+import "@fontsource/noto-sans-thai/thai-400.css";
+import "@fontsource/noto-sans-thai/thai-500.css";
+import "@fontsource/noto-sans-thai/thai-600.css";
+import "@fontsource/noto-sans-thai/thai-700.css";
+import "@fontsource/noto-serif-thai/thai-500.css";
+import "@fontsource/noto-serif-thai/thai-600.css";
+import "@fontsource/noto-serif-thai/thai-700.css";
+import "@fontsource/russo-one/latin-400.css";

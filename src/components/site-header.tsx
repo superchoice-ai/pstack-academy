@@ -20,11 +20,20 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
     );
   };
+  const gamesActive = pathname === "/games" || pathname.startsWith("/games/");
   return (
     <>
       {item("/blog", t("nav.blog"))}
       {item("/courses", t("nav.courses"))}
       {item("/exam", t("nav.exam"))}
+      <Link
+        to="/games"
+        search={{ screen: "home", mode: "prompt", level: 1, hold: false, still: false }}
+        onClick={onNavigate}
+        className={`rounded-full px-3 py-2 text-sm ${gamesActive ? "bg-primary text-primary-foreground" : "hover:bg-accent"}`}
+      >
+        {t("nav.games")}
+      </Link>
       <a
         href={DONATE}
         target="_blank"

@@ -24,6 +24,13 @@ export function SiteFooter() {
           <Link to="/exam" className="hover:underline">
             {t("nav.exam")}
           </Link>
+          <Link
+            to="/games"
+            search={{ screen: "home", mode: "prompt", level: 1, hold: false, still: false }}
+            className="hover:underline"
+          >
+            {t("nav.games")}
+          </Link>
           <a href="/feed.json" className="hover:underline">
             {t("footer.feed")}
           </a>
