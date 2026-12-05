@@ -5,7 +5,7 @@ export const messages: Record<MessageKey, string> = {
   "nav.courses": "คอร์ส",
   "nav.exam": "ข้อสอบ",
   "nav.games": "เกม",
-  "nav.donate": "สนับสนุน",
+  "nav.support": "เลี้ยงกาแฟทีมงาน",
   "nav.menu": "เมนู",
   "lang.label": "ภาษา",
   "brand.mark": "SuperChoice AI",

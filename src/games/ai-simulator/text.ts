@@ -91,7 +91,7 @@ const shell = {
     th: "เกม",
     zh: "游戏",
   }),
-  donate: pack({
+  support: pack({
     ar: "ادعم",
     en: "Support",
     es: "Apoyar",
