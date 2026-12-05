@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { fill } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-const DONATE = "https://buymeacoffee.com/superchoiceai";
+const SUPPORT_URL = "https://buymeacoffee.com/superchoiceai";
 
 export function SiteFooter() {
   const { t } = useI18n();
@@ -40,12 +40,12 @@ export function SiteFooter() {
         </div>
         <div className="text-sm">
           <a
-            href={DONATE}
+            href={SUPPORT_URL}
             target="_blank"
             rel="noreferrer"
             className="font-medium text-primary hover:underline"
           >
-            {t("nav.donate")}
+            {t("nav.support")}
           </a>
           <p className="mt-3 text-muted-foreground">{t("footer.disclaimer")}</p>
           <p className="mt-3 text-muted-foreground">
