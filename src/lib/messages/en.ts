@@ -2,7 +2,7 @@ export const messages = {
   "nav.blog": "Journal",
   "nav.courses": "Courses",
   "nav.exam": "Exam",
-  "nav.donate": "Donate",
+  "nav.support": "Buy me a coffee",
   "nav.menu": "Menu",
   "lang.label": "Language",
   "brand.mark": "SuperChoice AI",

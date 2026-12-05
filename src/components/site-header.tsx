@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { LANGUAGES } from "@/lib/languages";
 import { useI18n } from "@/lib/i18n";
 
-const DONATE = "https://buymeacoffee.com/superchoiceai";
+const SUPPORT_URL = "https://buymeacoffee.com/superchoiceai";
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
@@ -26,12 +26,12 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       {item("/courses", t("nav.courses"))}
       {item("/exam", t("nav.exam"))}
       <a
-        href={DONATE}
+        href={SUPPORT_URL}
         target="_blank"
         rel="noreferrer"
         className="rounded-full px-3 py-2 text-sm hover:bg-accent"
       >
-        {t("nav.donate")}
+        {t("nav.support")}
       </a>
     </>
   );

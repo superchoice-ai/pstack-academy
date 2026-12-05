@@ -4,7 +4,7 @@ export const messages: Record<MessageKey, string> = {
   "nav.blog": "日志",
   "nav.courses": "课程",
   "nav.exam": "考试",
-  "nav.donate": "支持",
+  "nav.support": "请我喝杯咖啡",
   "nav.menu": "菜单",
   "lang.label": "语言",
   "brand.mark": "SuperChoice AI",
