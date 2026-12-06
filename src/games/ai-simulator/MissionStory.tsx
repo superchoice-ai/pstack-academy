@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "./lang.ts";
 import { STORY, storyBack, storyNext, whoLabel } from "./story.ts";
+import { LiveStage } from "./LiveStage.tsx";
+import { burst, feedback, mood } from "./feel.ts";
+import { play } from "./sfx.ts";
 
 export function MissionStory({
   lang,
@@ -23,7 +26,23 @@ export function MissionStory({
   useEffect(() => {
     setPhase(still ? 3 : 0);
     if (still) return;
-    const timers = [1, 2, 3].map((step) => window.setTimeout(() => setPhase(step), step * 1700));
+    const timers = [1, 2, 3].map((step) =>
+      window.setTimeout(() => {
+        setPhase(step);
+        // each story beat lands with a whoosh; the last one hits harder
+        if (step === 3)
+          feedback("medium", {
+            sound: "impact",
+            vibe: "impact",
+            bursts: [
+              ["glow", "title"],
+              ["sparks", "neon"],
+            ],
+          });
+        else feedback("small", { sound: "whoosh", bursts: [["glow", "neon"]] });
+        sceneBeat(story.id, step);
+      }, step * 1700),
+    );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [story.id, still]);
 
@@ -40,7 +59,14 @@ export function MissionStory({
     >
       <div className={`cine-stage beat-${story.art} phase-${phase}`}>
         <div className="cine-frame">
-          <img src={`/art/story/${story.art}.webp`} alt={story.place} />
+          <LiveStage
+            key={story.art}
+            art={story.art}
+            src={`/art/story/${story.art}.webp`}
+            alt={story.place}
+            width={960}
+            height={540}
+          />
           <div className="cine-fx" aria-hidden="true">
             {story.id === 1 && phase >= 1 && (
               <div className="fx-call">
@@ -115,4 +141,36 @@ export function MissionStory({
       </div>
     </main>
   );
+}
+
+/** Scene flavour from the trailer flow: harbor brief, market warnings, drive,
+ * plaza gas drones, downtown hack, factory virus upload, tower helicopter. */
+function sceneBeat(id: number, step: number) {
+  if (id === 1 && step === 1) {
+    play("tap");
+    burst("nodes", "holo", 8);
+  }
+  if (id === 2 && step === 1) {
+    play("alarm");
+    mood("evil", 4);
+  }
+  if (id === 3 && step >= 2) play("engine");
+  if (id === 4 && step === 1) {
+    mood("evil", 4);
+    burst("gas", "holo", 12);
+  }
+  if (id === 4 && step === 2) {
+    play("zap");
+    burst("emp", "holo", 1);
+  }
+  if (id === 5 && step === 2) {
+    play("zap");
+    burst("emp", "holo", 1);
+  }
+  if (id === 6 && step < 3) {
+    play("alarm");
+    mood("evil", 2);
+  }
+  if (id === 6 && step === 3) play("boom");
+  if (id === 7 && step >= 2) play("rotor");
 }

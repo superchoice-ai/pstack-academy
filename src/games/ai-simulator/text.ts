@@ -706,6 +706,18 @@ const game = {
     th: "ปิดเสียง",
     zh: "静音",
   }),
+  tapStart: pack({
+    ar: "اضغط للبدء",
+    en: "Tap to start",
+    es: "Toca para empezar",
+    fr: "Touchez pour commencer",
+    hi: "शुरू करने के लिए टैप करें",
+    ja: "タップしてスタート",
+    pt: "Toque para começar",
+    ru: "Нажмите, чтобы начать",
+    th: "แตะเพื่อเริ่ม",
+    zh: "点击开始",
+  }),
   unmute: pack({
     ar: "صوت",
     en: "Unmute",

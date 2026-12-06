@@ -9,7 +9,9 @@ import { markCleared } from "./progress.ts";
 import { bestSeconds, settleRun, type RunResult } from "./player.ts";
 import { Results, TimerBar } from "./Results.tsx";
 import { comboFor, gradePrompt, pointsFor } from "./score.ts";
-import { blip } from "./sfx.ts";
+import { blip, play } from "./sfx.ts";
+import { LiveStage } from "./LiveStage.tsx";
+import { burst, feedback, mood, typeFeel } from "./feel.ts";
 
 export function PromptMission({
   lang,
@@ -86,7 +88,45 @@ export function PromptMission({
     });
     setOutcome(settled);
     setDone(true);
-    blip(settled.record ? "record" : starsNow >= 2 ? "run" : "tap");
+    // send-off: whoosh + small shake now, then the verdict lands
+    feedback("medium", { sound: "whoosh", vibe: "impact", bursts: [["glow", "holo"]] });
+    window.setTimeout(() => {
+      if (starsNow >= 2 || settled.record) {
+        feedback("heavy", {
+          sound: settled.record ? "record" : "success",
+          vibe: "success",
+          bursts: [
+            ["emp", "holo"],
+            ["sparks", "holo"],
+            ["sparks", "title"],
+            ["notes", "neon"],
+          ],
+        });
+        play("zap");
+        mood("good");
+      } else if (starsNow === 1) {
+        feedback("medium", {
+          sound: "impact",
+          vibe: "impact",
+          bursts: [
+            ["sparks", "holo"],
+            ["glow", "neon"],
+          ],
+        });
+      } else {
+        feedback("heavy", {
+          sound: "fail",
+          vibe: "fail",
+          bursts: [
+            ["dust", "holo"],
+            ["dust", "edge"],
+          ],
+        });
+        play("shatter");
+        mood("evil", 3);
+        burst("nodes", "holo", 8);
+      }
+    }, 380);
   }
 
   const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -105,15 +145,15 @@ export function PromptMission({
         xp={`${clock} · x${combo}`}
         stars={stars}
       />
-      <figure className="mission-banner">
-        <img
+      <figure className="mission-banner live-banner">
+        <LiveStage
+          art={district.art}
           src={`/art/bay/${district.art}-960.webp`}
           srcSet={`/art/bay/${district.art}-640.webp 640w, /art/bay/${district.art}-960.webp 960w`}
           sizes="100vw"
           alt=""
           width={960}
           height={540}
-          decoding="async"
         />
         <figcaption>{story}</figcaption>
       </figure>
@@ -171,7 +211,10 @@ export function PromptMission({
               aria-label={copy.promptName}
               className="prompt-box mt-3"
               placeholder={copy.placeholder}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => {
+                setText(event.target.value);
+                typeFeel();
+              }}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -185,6 +228,7 @@ export function PromptMission({
               onClick={() => {
                 setHinted(true);
                 setShowHint(true);
+                feedback("small", { sound: "open", vibe: "tap", bursts: [["glow", "neon"]] });
               }}
             >
               {copy.hint}

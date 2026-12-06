@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AiSimulator } from "@/games/ai-simulator/AiSimulator";
 import "@/games/ai-simulator/fonts";
 import "@/games/ai-simulator/game.css";
 import { LoadingScreen } from "@/games/ai-simulator/LoadingScreen";
+import { stopMusic } from "@/games/ai-simulator/sfx";
 import { type GameMode, type GameRoute, type GameScreen } from "@/games/ai-simulator/screen";
 import { PageTitle, useI18n } from "@/lib/i18n";
 
@@ -62,6 +63,7 @@ function GamesPage() {
       ? { screen: "home", mode: "prompt", level: 1 }
       : { screen: search.screen, mode: search.mode, level: search.level };
   const [intro, setIntro] = useState(search.screen === "home" || search.screen === "load");
+  useEffect(() => () => stopMusic(), []);
 
   function show(next: GameRoute) {
     setIntro(false);
@@ -84,6 +86,7 @@ function GamesPage() {
       {intro ? (
         <LoadingScreen
           hold={search.hold}
+          lang={lang}
           onDone={() => {
             setIntro(false);
             if (route.screen === "load") show({ screen: "home", mode: "prompt", level: 1 });
