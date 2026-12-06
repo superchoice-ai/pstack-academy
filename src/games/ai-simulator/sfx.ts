@@ -101,9 +101,14 @@ function audioBus(): Bus | null {
   document.addEventListener("visibilitychange", () => {
     if (!bus) return;
     if (document.hidden) void bus.ctx.suspend();
-    else if (unlocked) void bus.ctx.resume();
+    else if (unlocked) wake(bus.ctx);
   });
   return bus;
+}
+
+/** resume() rejects when the device has no audio output; sound must never throw. */
+function wake(ctx: AudioContext): void {
+  ctx.resume().catch(() => undefined);
 }
 
 /** True once the player has tapped and audio is allowed to run. */
@@ -115,7 +120,7 @@ export function audioUnlocked(): boolean {
 export function unlockAudio(): void {
   const b = audioBus();
   if (!b) return;
-  if (b.ctx.state === "suspended") void b.ctx.resume();
+  if (b.ctx.state === "suspended") wake(b.ctx);
   if (!unlocked) {
     unlocked = true;
     // iOS needs a sound started inside the gesture to open the output.
@@ -232,7 +237,7 @@ export function play(kind: SoundKind): void {
   const b = audioBus();
   if (!b) return;
   try {
-    if (b.ctx.state === "suspended") void b.ctx.resume();
+    if (b.ctx.state === "suspended") wake(b.ctx);
     const t = b.ctx.currentTime + 0.005;
     const out = b.sfx;
     switch (kind) {
