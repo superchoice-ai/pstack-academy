@@ -23,6 +23,7 @@ const SCREENS: GameScreen[] = [
   "settings",
   "story",
   "load",
+  "arena",
 ];
 
 function flag(value: unknown): boolean {
