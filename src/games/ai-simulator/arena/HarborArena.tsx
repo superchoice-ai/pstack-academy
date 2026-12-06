@@ -5,6 +5,7 @@ import { haptic } from "../feel.ts";
 import { play, unlockAudio } from "../sfx.ts";
 import { SoundButton } from "../Hud.tsx";
 import { HarborArena as Engine, config, type ArenaEvent, type Phase } from "./engine.ts";
+import { JoystickSession, nearestTouchId } from "./joystick.ts";
 
 type Pop = { id: number; x: number; y: number; label: string };
 
@@ -25,8 +26,9 @@ export default function HarborArena({ lang, onBack }: { lang: Lang; onBack: () =
   );
   const [pops, setPops] = useState<Pop[]>([]);
   const [hitFx, setHitFx] = useState(0);
-  const [knob, setKnob] = useState<{ x: number; y: number } | null>(null);
-  const joyBase = useRef<{ x: number; y: number; id: number } | null>(null);
+  const [stick, setStick] = useState<{ ox: number; oy: number; x: number; y: number } | null>(null);
+  const joy = useRef(new JoystickSession());
+  const touchesRef = useRef<{ identifier: number; clientX: number; clientY: number }[]>([]);
   const popId = useRef(0);
 
   useEffect(() => {
@@ -113,37 +115,76 @@ export default function HarborArena({ lang, onBack }: { lang: Lang; onBack: () =
     window.location.reload();
   }
 
+  function syncJoy() {
+    const session = joy.current;
+    if (engine.current) engine.current.joy = session.value;
+    if (session.base) {
+      setStick({ ox: session.base.x, oy: session.base.y, x: session.knob.x, y: session.knob.y });
+    } else setStick(null);
+  }
+
+  useEffect(() => {
+    const remember = (e: TouchEvent) => {
+      touchesRef.current = [...e.touches].map((t) => ({
+        identifier: t.identifier,
+        clientX: t.clientX,
+        clientY: t.clientY,
+      }));
+      if (joy.current.touchesChanged(e.touches)) syncJoy();
+    };
+    const opts: AddEventListenerOptions = { capture: true, passive: true };
+    window.addEventListener("touchstart", remember, opts);
+    window.addEventListener("touchmove", remember, opts);
+    window.addEventListener("touchend", remember, opts);
+    window.addEventListener("touchcancel", remember, opts);
+    return () => {
+      window.removeEventListener("touchstart", remember, opts);
+      window.removeEventListener("touchmove", remember, opts);
+      window.removeEventListener("touchend", remember, opts);
+      window.removeEventListener("touchcancel", remember, opts);
+    };
+  }, []);
+
   // touch joystick: left half drags, a tap elsewhere fires the pulse
   function onDown(e: React.PointerEvent<HTMLDivElement>) {
     if (phase !== "hack" && phase !== "upload") return;
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
-    if (x < r.width * 0.5 && y > r.height * 0.45 && !joyBase.current) {
-      joyBase.current = { x, y, id: e.pointerId };
-      setKnob({ x: 0, y: 0 });
-      e.currentTarget.setPointerCapture(e.pointerId);
+    const touchId = nearestTouchId(e.clientX, e.clientY, touchesRef.current);
+    const { action, previousPointerId } = joy.current.down(
+      e.pointerId,
+      x,
+      y,
+      { w: r.width, h: r.height },
+      touchId,
+      { x: e.clientX, y: e.clientY },
+    );
+    if (action === "grab") {
+      if (previousPointerId != null) {
+        try {
+          e.currentTarget.releasePointerCapture(previousPointerId);
+        } catch {
+          /* already released or never captured */
+        }
+      }
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* synthetic pointers in tests may not be capturable */
+      }
+      syncJoy();
     } else engine.current?.firePulse();
   }
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
-    const b = joyBase.current;
-    if (!b || b.id !== e.pointerId) return;
     const r = e.currentTarget.getBoundingClientRect();
-    let dx = e.clientX - r.left - b.x;
-    let dy = e.clientY - r.top - b.y;
-    const len = Math.hypot(dx, dy);
-    if (len > 46) {
-      dx = (dx / len) * 46;
-      dy = (dy / len) * 46;
-    }
-    setKnob({ x: dx, y: dy });
-    if (engine.current) engine.current.joy = { x: dx / 46, y: dy / 46 };
+    if (joy.current.move(e.pointerId, e.clientX - r.left, e.clientY - r.top)) syncJoy();
   }
   function onUp(e: React.PointerEvent<HTMLDivElement>) {
-    if (joyBase.current?.id !== e.pointerId) return;
-    joyBase.current = null;
-    setKnob(null);
-    if (engine.current) engine.current.joy = { x: 0, y: 0 };
+    if (joy.current.up(e.pointerId)) syncJoy();
+  }
+  function onLostCapture(e: React.PointerEvent<HTMLDivElement>) {
+    if (joy.current.lostCapture(e.pointerId)) syncJoy();
   }
 
   const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -162,10 +203,11 @@ export default function HarborArena({ lang, onBack }: { lang: Lang; onBack: () =
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onLostPointerCapture={onLostCapture}
       >
-        {knob && joyBase.current ? (
-          <span className="arena-joy" style={{ left: joyBase.current.x, top: joyBase.current.y }}>
-            <i style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+        {stick ? (
+          <span className="arena-joy" style={{ left: stick.ox, top: stick.oy }}>
+            <i style={{ transform: `translate(${stick.x}px, ${stick.y}px)` }} />
           </span>
         ) : null}
       </div>
