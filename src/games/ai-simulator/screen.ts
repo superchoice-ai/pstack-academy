@@ -13,7 +13,8 @@ export type GameScreen =
   | "time"
   | "settings"
   | "story"
-  | "load";
+  | "load"
+  | "arena";
 
 export type GameRoute = {
   screen: GameScreen;

@@ -81,6 +81,20 @@ export function GamesHome({
             <button
               type="button"
               className="mission-card story-card"
+              data-testid="arena-entry"
+              onClick={() => {
+                blip("open");
+                onRoute({ screen: "arena", mode: "prompt", level: 1 });
+              }}
+            >
+              <span className="mission-index">3D</span>
+              <h2>{copy.arenaTitle}</h2>
+              <p>{copy.arenaBrief}</p>
+              <span className="mission-go">{copy.enter}</span>
+            </button>
+            <button
+              type="button"
+              className="mission-card story-card"
               data-testid="story-entry"
               onClick={() => {
                 blip("open");

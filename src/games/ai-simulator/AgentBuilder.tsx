@@ -9,7 +9,9 @@ import { bestSeconds, settleRun, type RunResult } from "./player.ts";
 import { markCleared } from "./progress.ts";
 import { DistrictLights, Results, TimerBar } from "./Results.tsx";
 import { comboFor, gradeAgent, pointsFor, type Edge } from "./score.ts";
-import { blip } from "./sfx.ts";
+import { blip, play } from "./sfx.ts";
+import { LiveStage } from "./LiveStage.tsx";
+import { burst, feedback } from "./feel.ts";
 
 export function AgentBuilder({
   lang,
@@ -60,6 +62,7 @@ export function AgentBuilder({
         : [...current, { from, to }],
     );
     blip("tap");
+    burst("sparks", "holo", 5);
   }
 
   function arm(index: number) {
@@ -78,12 +81,14 @@ export function AgentBuilder({
     const target = grade.success ? 6 : grade.hits * 2;
     setRunning(true);
     setLit(reduce ? target : 0);
-    blip("run");
+    feedback("medium", { sound: "whoosh", vibe: "impact", bursts: [["glow", "holo"]] });
     if (!reduce) {
       let step = 0;
       const id = window.setInterval(() => {
         step += 1;
         setLit(step);
+        play("tick");
+        burst("sparks", "holo", 3);
         if (step >= target) window.clearInterval(id);
       }, 280);
     }
@@ -121,6 +126,17 @@ export function AgentBuilder({
         );
         setRunning(false);
         setDone(true);
+        if (grade.success || grade.stars >= 2)
+          feedback("heavy", {
+            sound: "success",
+            vibe: "success",
+            bursts: [
+              ["glow", "title"],
+              ["sparks", "holo"],
+              ["notes", "neon"],
+            ],
+          });
+        else feedback("heavy", { sound: "fail", vibe: "fail", bursts: [["dust", "holo"]] });
       },
       reduce ? 200 : 1800,
     );
@@ -161,15 +177,15 @@ export function AgentBuilder({
         xp={`${clock} · x${combo}`}
         stars={stars}
       />
-      <figure className="mission-banner">
-        <img
+      <figure className="mission-banner live-banner">
+        <LiveStage
+          art={district.art}
           src={`/art/bay/${district.art}-960.webp`}
           srcSet={`/art/bay/${district.art}-640.webp 640w, /art/bay/${district.art}-960.webp 960w`}
           sizes="100vw"
           alt=""
           width={960}
           height={540}
-          decoding="async"
         />
         <figcaption>{story}</figcaption>
       </figure>

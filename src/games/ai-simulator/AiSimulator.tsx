@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { Lang } from "./lang.ts";
 import { SettingsScreen } from "./Settings.tsx";
 import { AgentBuilder } from "./AgentBuilder.tsx";
@@ -14,6 +15,9 @@ import { isPlayable } from "./entitlement.ts";
 import { levelsRoute, type GameMode, type GameRoute } from "./screen.ts";
 
 export type { GameRoute };
+
+// three.js is only fetched when the 3D mission opens
+const HarborArena = lazy(() => import("./arena/HarborArena.tsx"));
 
 /**
  * Portable games surface. It does not import the site router.
@@ -33,6 +37,12 @@ export function AiSimulator({
   const { screen, mode, level } = route;
   const backToLevels = () => onRoute(levelsRoute(mode));
 
+  if (screen === "arena")
+    return (
+      <Suspense fallback={<main className="arena" data-screen="arena" />}>
+        <HarborArena lang={lang} onBack={() => onRoute({ screen: "home", mode, level: 1 })} />
+      </Suspense>
+    );
   if (screen === "settings")
     return (
       <SettingsScreen
